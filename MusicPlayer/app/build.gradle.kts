@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -12,8 +14,8 @@ android {
         applicationId = "com.musicplayer.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2"
+        versionCode = 3
+        versionName = "0.3"
     }
 
     // Um APK por tipo de processador: Python + ffmpeg do yt-dlp ocupam ~45 MB por arquitetura
@@ -31,13 +33,24 @@ android {
         jniLibs.useLegacyPackaging = true
     }
 
+    val keyDir = File(System.getProperty("user.home"), ".config/music-player")
+    val credentials = keyDir.resolve("signing.properties")
+    if (credentials.isFile && keyDir.resolve("release.p12").isFile) {
+        val secrets = Properties().apply { credentials.inputStream().use { load(it) } }
+        signingConfigs.create("music") {
+            storeFile = keyDir.resolve("release.p12")
+            storePassword = secrets.getProperty("password")
+            keyAlias = "music"
+            keyPassword = storePassword
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Assinado com a chave de debug só para poder instalar o protótipo
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("music")
         }
     }
     compileOptions {
@@ -53,6 +66,7 @@ android {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")

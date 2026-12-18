@@ -5,6 +5,8 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
@@ -44,7 +46,7 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.QueueMusic
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.CircularProgressIndicator
@@ -90,7 +92,7 @@ import java.io.File
 private val tabs = listOf("Músicas", "Artistas", "Álbuns", "Pastas", "Playlists")
 
 @Composable
-fun HomeScreen(vm: MusicViewModel) {
+fun HomeScreen(vm: MusicViewModel, onTour: () -> Unit, onUpdate: () -> Unit) {
     val pager = rememberPagerState(initialPage = vm.homePage) { tabs.size }
     val scope = rememberCoroutineScope()
     val searchResults = remember(vm.query, vm.songs) {
@@ -109,7 +111,7 @@ fun HomeScreen(vm: MusicViewModel) {
         if (vm.selection.isNotEmpty()) {
             SelectionTopBar(vm, if (showingSearch) searchResults else vm.songs)
         } else {
-            HomeHeader(vm)
+            HomeHeader(vm, onTour, onUpdate)
             SearchField(query = vm.query, onQueryChange = { vm.query = it }, placeholder = "Buscar músicas, artistas, álbuns")
         }
 
@@ -149,7 +151,7 @@ fun HomeScreen(vm: MusicViewModel) {
 // ---------- Cabeçalho ----------
 
 @Composable
-private fun HomeHeader(vm: MusicViewModel) {
+private fun HomeHeader(vm: MusicViewModel, onTour: () -> Unit, onUpdate: () -> Unit) {
     val artists = remember(vm.songs) { vm.songs.distinctBy { it.artist }.size }
     Row(
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
@@ -157,7 +159,7 @@ private fun HomeHeader(vm: MusicViewModel) {
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                "Sua Biblioteca",
+                "Biblioteca",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.ExtraBold,
                 maxLines = 1,
@@ -173,19 +175,8 @@ private fun HomeHeader(vm: MusicViewModel) {
                 )
             }
         }
-        OnlineButton(onClick = { vm.onlineOpen = true })
-        Spacer(Modifier.width(8.dp))
+        BatuMenu(onTour, onUpdate)
         ThemeButton(vm)
-    }
-}
-
-@Composable
-private fun OnlineButton(onClick: () -> Unit) {
-    IconButton(
-        onClick = onClick,
-        colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-    ) {
-        Icon(Icons.Rounded.Search, "Procurar online")
     }
 }
 
@@ -297,7 +288,7 @@ fun SearchField(
             .padding(horizontal = 16.dp)
             .fillMaxWidth()
             .height(50.dp)
-            .clip(CircleShape)
+            .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -377,10 +368,12 @@ private fun TabChips(selected: Int, onSelect: (Int) -> Unit) {
 private fun SongsTab(vm: MusicViewModel) {
     if (vm.songs.isEmpty()) {
         Column(
-            Modifier.fillMaxSize().padding(32.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            Batu("disco", Modifier.size(106.dp))
+            Spacer(Modifier.height(12.dp))
             Text("Nenhuma música no celular", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Spacer(Modifier.size(8.dp))
             Text(
@@ -394,7 +387,11 @@ private fun SongsTab(vm: MusicViewModel) {
         return
     }
     SongList(vm, vm.songs, header = {
-        Text("Minhas playlists", Modifier.padding(start = 20.dp, top = 8.dp, bottom = 10.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Row(Modifier.padding(start = 20.dp, top = 8.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Pulse(vm.player.isPlaying, Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text("Minhas playlists", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        }
         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
                 LibraryCard("Favoritas", "${vm.favorites.size} músicas", vm.songs.firstOrNull { it.id in vm.favorites }?.albumId) {
@@ -527,7 +524,7 @@ private fun PlaylistsTab(vm: MusicViewModel) {
         items(vm.playlists.size) { i ->
             val p = vm.playlists[i]
             GroupRow(p.name, "${p.songIds.size} músicas", { vm.open(Detail(DetailKind.PLAYLIST, p.id, p.name)) }) {
-                IconTile(Icons.Rounded.QueueMusic)
+                IconTile(Icons.AutoMirrored.Rounded.QueueMusic)
             }
         }
     }

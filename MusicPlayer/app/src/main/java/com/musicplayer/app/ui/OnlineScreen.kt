@@ -1,6 +1,8 @@
 package com.musicplayer.app.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -91,12 +93,7 @@ fun OnlineScreen(vm: MusicViewModel) {
                 FilledTonalButton(onClick = vm::searchOnline) { Text("Tentar de novo") }
             }
             !vm.onlineSearched -> CenterMessage {
-                Box(
-                    Modifier.size(88.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.Rounded.Search, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(44.dp))
-                }
+                Batu("som", Modifier.size(112.dp))
                 Spacer(Modifier.height(20.dp))
                 Text("Procurar músicas online", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(8.dp))
@@ -181,7 +178,7 @@ private fun OnlineTopBar(vm: MusicViewModel) {
 @Composable
 private fun CenterMessage(content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxSize().padding(32.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) { content() }

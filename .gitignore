@@ -1,0 +1,6 @@
+/*.apk
+*.keystore
+*.p12
+*.jks
+signing.properties
+.kotlin/

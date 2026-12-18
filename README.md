@@ -3,7 +3,13 @@
 Aplicativo para tocar as músicas salvas no celular, sem internet, inspirado nos players de música que já vêm instalados nos celulares Android.
 Feito em **Kotlin** com **Jetpack Compose** (interface) e **Media3/ExoPlayer** (reprodução).
 
-> Status: protótipo (versão 0.2). Funciona de ponta a ponta, mas ainda não tem fila de reprodução visível, equalizador, letras nem timer.
+## Música 0.3
+
+O Batu apresenta a biblioteca, a fila e a busca online em um guia de cinco etapas. Para rever o guia ou conferir uma atualização, toque no rosto do Batu no alto da Biblioteca.
+
+No player, deslize a capa para a esquerda para avançar e para a direita para voltar. O disco e as barras animadas acompanham o estado de reprodução. Na tela Início, use **Misturar** para tocar a biblioteca em ordem aleatória.
+
+**Migração da 0.2** — A chave de assinatura mudou. Guarde suas listas e favoritos antes de desinstalar a versão antiga. A desinstalação pode apagar os dados locais. Instale a 0.3 manualmente uma vez.
 
 ## Download
 
@@ -11,8 +17,8 @@ Feito em **Kotlin** com **Jetpack Compose** (interface) e **Media3/ExoPlayer** (
 
 | Arquivo | Para quem |
 |---|---|
-| [**Musica.apk**](https://github.com/lucas-mcarvalho/Music_Player/raw/develop/Musica.apk) | Quase todos os celulares atuais (arm64) |
-| [**Musica-32bits.apk**](https://github.com/lucas-mcarvalho/Music_Player/raw/develop/Musica-32bits.apk) | Só celulares bem antigos (32 bits), se o primeiro não instalar |
+| [**Musica.apk**](https://github.com/lucas-mcarvalho/Music_Player/releases/latest/download/Musica.apk) | Quase todos os celulares atuais (arm64) |
+| [**Musica-32bits.apk**](https://github.com/lucas-mcarvalho/Music_Player/releases/latest/download/Musica-32bits.apk) | Só celulares bem antigos (32 bits), se o primeiro não instalar |
 
 Todas as versões, com as notas de cada uma, ficam em **[Releases](https://github.com/lucas-mcarvalho/Music_Player/releases)**. Para instalar, veja [Como instalar no celular](#como-instalar-no-celular).
 
@@ -148,7 +154,7 @@ Com o **Android Studio** também funciona: basta abrir a pasta `MusicPlayer`.
 Todos os comandos do Gradle rodam **dentro da pasta `MusicPlayer/`**.
 
 ```bash
-cd ~/Downloads/projects/MusicPlayer
+cd ~/Downloads/Projetos/Music/MusicPlayer
 
 # APKs de release — um por tipo de processador
 ./gradlew assembleRelease
@@ -171,8 +177,7 @@ A primeira compilação demora alguns minutos (baixa dependências). As seguinte
 
 ### Sobre a assinatura
 
-O build de release está assinado com a **chave de debug** (`~/.android/debug.keystore`), configurada em `app/build.gradle.kts`.
-Isso basta para instalar e testar, mas **não serve para publicar na Play Store**. Para publicar, crie uma chave própria (`keytool -genkey ...`) e configure um `signingConfig` de release.
+A partir da versão 0.3, a compilação de release lê a chave privada em `~/.config/music-player/release.p12` e a propriedade `password` de `~/.config/music-player/signing.properties`. O alias é `music`. Mantenha os dois arquivos em local seguro, fora do Git. Sem eles o Gradle gera uma release sem assinatura. Para desenvolvimento local, use `assembleDebug`.
 
 O release usa **R8** (`isMinifyEnabled = true` e `isShrinkResources = true`) para remover código não usado. O código do app em si ocupa ~2 MB; o resto do APK é o Python e o ffmpeg do yt-dlp (bibliotecas nativas). Por isso o projeto gera **um APK por arquitetura** (`splits.abi`), em vez de um único APK de ~190 MB.
 
@@ -199,7 +204,9 @@ O youtubedl-android exige `android:extractNativeLibs="true"` e `jniLibs.useLegac
    ~/Android/Sdk/platform-tools/adb install -r app/build/outputs/apk/release/app-release.apk
    ```
 
-Para atualizar, basta instalar o novo APK por cima: as playlists e as configurações são mantidas.
+Na 0.3 e posteriores, abra **Biblioteca → Batu → Verificar atualizações**. A consulta manual usa a última release pública estável de `lucas-mcarvalho/Music_Player`, com tag como `v0.4` e APKs anexados com os nomes da tabela. Escolha **Baixar** e depois **Instalar**. Se o Android pedir autorização para instalar apps desta fonte, autorize, volte e toque em **Instalar** outra vez.
+
+A verificação compara o tamanho e o SHA-256 quando fornecido pelo GitHub, além de exigir o mesmo pacote, assinatura válida correspondente e uma versão superior. A instalação precisa de confirmação do usuário.
 
 ---
 
@@ -412,7 +419,8 @@ Esquemas de cores claro e escuro do Material 3. Define também `LocalContentColo
 | `POST_NOTIFICATIONS` | Android 13+ | mostrar a notificação do player |
 | `FOREGROUND_SERVICE` / `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | sempre | tocar em segundo plano |
 | `WAKE_LOCK` | sempre | não parar com a tela desligada |
-| `INTERNET` | sempre | busca, download e atualização do yt-dlp (só na tela Online) |
+| `INTERNET` | sempre | busca, downloads, atualização do yt-dlp e consulta manual ao GitHub |
+| `REQUEST_INSTALL_PACKAGES` | Android 8+ | abrir o instalador para uma atualização solicitada pelo usuário |
 | `FOREGROUND_SERVICE_DATA_SYNC` | sempre | continuar os downloads com o app fechado |
 
 `android:requestLegacyExternalStorage="true"` permite apagar diretamente no Android 10.

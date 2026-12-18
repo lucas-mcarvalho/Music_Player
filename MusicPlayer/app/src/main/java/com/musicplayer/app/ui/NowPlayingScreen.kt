@@ -1,6 +1,16 @@
 package com.musicplayer.app.ui
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.sp
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -11,13 +21,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Download
@@ -41,7 +49,6 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,7 +56,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -57,14 +63,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
-import androidx.palette.graphics.Palette
 import com.musicplayer.app.MusicViewModel
 import com.musicplayer.app.ThemeMode
 import com.musicplayer.app.online.DownloadStatus
 import com.musicplayer.app.online.Downloads
 import com.musicplayer.app.online.OnlineResult
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 @Composable
 fun NowPlayingScreen(vm: MusicViewModel, onClose: () -> Unit) {
@@ -76,25 +79,32 @@ fun NowPlayingScreen(vm: MusicViewModel, onClose: () -> Unit) {
         ThemeMode.LIGHT -> false
     }
     StatusBarIcons(dark = !dark)
-    val background = if (dark) MaterialTheme.colorScheme.background else Color(0xFFF8F9F7)
-    val foreground = if (dark) MaterialTheme.colorScheme.onBackground else Color(0xFF111712)
-    val secondary = if (dark) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFF626A63)
+    val background = MaterialTheme.colorScheme.background
+    val foreground = MaterialTheme.colorScheme.onBackground
+    val secondary = MaterialTheme.colorScheme.onSurfaceVariant
     val accent = LocalAccent.current
     val active = if (dark) accent else MaterialTheme.colorScheme.primary
 
-    var dragging by remember { mutableStateOf<Float?>(null) }
+    val cover = if (song.isOnline) null else rememberCoverColor(song.albumId)
+    val wash by animateColorAsState(lerp(background, cover ?: active, if (dark) .24f else .15f),
+        tween(600), label = "Luz da capa")
+    val shape by animateDpAsState(if (state.isPlaying) 24.dp else 38.dp, label = "Tocar")
+    var dragging by remember(song.id, song.onlineId) { mutableStateOf<Float?>(null) }
     val duration = state.duration.coerceAtLeast(1)
     val shown = dragging ?: (state.position.toFloat() / duration).coerceIn(0f, 1f)
 
-    Box(
+    BoxWithConstraints(
         Modifier
             .fillMaxSize()
-            .background(background)
+            .background(Brush.verticalGradient(listOf(wash, background, background)))
+            .systemBarsPadding()
             // Impede que toques atravessem para a tela de baixo
             .clickable(remember { MutableInteractionSource() }, indication = null) {}
     ) {
+        val gutter = if (maxWidth < 360.dp) 12.dp else 24.dp
+        val artWidth = minOf(maxWidth - gutter * 2, maxOf(175.dp, (maxHeight - 336.dp) / .86f), 520.dp)
         Column(
-            Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 24.dp),
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(horizontal = gutter),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -102,7 +112,8 @@ fun NowPlayingScreen(vm: MusicViewModel, onClose: () -> Unit) {
                     Icon(Icons.Rounded.KeyboardArrowDown, "Fechar", tint = foreground, modifier = Modifier.size(32.dp))
                 }
                 Text(
-                    "Tocando agora", color = secondary,
+                    if (state.isPlaying) "TOCANDO" else "EM PAUSA", color = foreground,
+                    letterSpacing = 1.3.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f), textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.titleSmall,
                 )
@@ -118,12 +129,9 @@ fun NowPlayingScreen(vm: MusicViewModel, onClose: () -> Unit) {
             }
 
             Spacer(Modifier.weight(1f))
-            SongArt(
-                song,
-                Modifier.fillMaxWidth().aspectRatio(1f).shadow(24.dp, MaterialTheme.shapes.large),
-                corner = 20.dp,
-            )
+            Sleeve(song, state.isPlaying, Modifier.width(artWidth).height(artWidth * .86f), vm::next, vm::previous)
             Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(18.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -131,10 +139,11 @@ fun NowPlayingScreen(vm: MusicViewModel, onClose: () -> Unit) {
                         song.title, color = foreground, style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
-                    Text(
-                        song.artist, color = secondary,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Pulse(state.isPlaying, Modifier.size(18.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text(song.artist, color = secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
                 val onlineId = song.onlineId
                 if (onlineId != null) {
@@ -172,8 +181,8 @@ fun NowPlayingScreen(vm: MusicViewModel, onClose: () -> Unit) {
                     dragging = null
                 },
                 colors = SliderDefaults.colors(
-                    thumbColor = accent,
-                    activeTrackColor = accent,
+                    thumbColor = active,
+                    activeTrackColor = active,
                     inactiveTrackColor = if (dark) MaterialTheme.colorScheme.surfaceVariant else Color(0xFFD7DDD7),
                 ),
             )
@@ -199,7 +208,7 @@ fun NowPlayingScreen(vm: MusicViewModel, onClose: () -> Unit) {
                     Icon(Icons.Rounded.SkipPrevious, "Anterior", tint = foreground, modifier = Modifier.size(40.dp))
                 }
                 Box(
-                    Modifier.size(76.dp).clip(CircleShape).background(accent).clickable(onClick = vm::togglePlay),
+                    Modifier.size(76.dp).clip(RoundedCornerShape(shape)).background(accent).clickable(onClick = vm::togglePlay),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(

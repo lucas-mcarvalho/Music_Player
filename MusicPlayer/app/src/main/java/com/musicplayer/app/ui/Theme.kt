@@ -36,39 +36,39 @@ private val Light = lightColorScheme(
     onPrimaryContainer = Color(0xFF263900),
     secondaryContainer = Color(0xFFE8F7BC),
     onSecondaryContainer = Color(0xFF263900),
-    background = Color(0xFFF7F7F8),
-    onBackground = Color(0xFF151515),
-    surface = Color(0xFFF7F7F8),
-    onSurface = Color(0xFF151515),
-    surfaceVariant = Color(0xFFECECEF),
-    onSurfaceVariant = Color(0xFF616166), // 5,2:1 até sobre as barras cinza
+    background = Color(0xFFFAF7FB),
+    onBackground = Color(0xFF211B26),
+    surface = Color(0xFFFAF7FB),
+    onSurface = Color(0xFF211B26),
+    surfaceVariant = Color(0xFFEEE8F0),
+    onSurfaceVariant = Color(0xFF62586A), // 5,2:1 até sobre as barras cinza
     surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFF7F7F8),
+    surfaceContainerLow = Color(0xFFFAF7FB),
     surfaceContainer = Color(0xFFFFFFFF),
     surfaceContainerHigh = Color(0xFFFFFFFF),
-    surfaceContainerHighest = Color(0xFFF0F0F2),
+    surfaceContainerHighest = Color(0xFFF3EFF5),
     surfaceTint = Color.Transparent,
     outline = Color(0xFFC8C8CC),
 )
 
 private val Dark = darkColorScheme(
     primary = AccentColor.GREEN.bright,
-    onPrimary = Color(0xFF000000), // texto preto sobre o verde, como nos botões do Spotify
+    onPrimary = Color(0xFF000000),
     primaryContainer = Color(0xFF263414),
     onPrimaryContainer = Color(0xFFDDF594),
     secondaryContainer = Color(0xFF202D18),
     onSecondaryContainer = Color(0xFFDDF594),
-    background = Color(0xFF060C0A),
-    onBackground = Color(0xFFEDEDED),
-    surface = Color(0xFF060C0A),
-    onSurface = Color(0xFFEDEDED),
-    surfaceVariant = Color(0xFF15201B),
-    onSurfaceVariant = Color(0xFFA0A0A6),
-    surfaceContainerLowest = Color(0xFF0A0A0B),
-    surfaceContainerLow = Color(0xFF141416),
-    surfaceContainer = Color(0xFF101B16),
-    surfaceContainerHigh = Color(0xFF222225),
-    surfaceContainerHighest = Color(0xFF2A2A2E),
+    background = Color(0xFF110F16),
+    onBackground = Color(0xFFF6F1F9),
+    surface = Color(0xFF110F16),
+    onSurface = Color(0xFFF6F1F9),
+    surfaceVariant = Color(0xFF28232F),
+    onSurfaceVariant = Color(0xFFBDB5C6),
+    surfaceContainerLowest = Color(0xFF0D0B10),
+    surfaceContainerLow = Color(0xFF17141D),
+    surfaceContainer = Color(0xFF201C27),
+    surfaceContainerHigh = Color(0xFF2C2633),
+    surfaceContainerHighest = Color(0xFF342E3E),
     surfaceTint = Color.Transparent,
     outline = Color(0xFF4A4A50),
 )
@@ -91,7 +91,7 @@ private fun lightScheme(accent: AccentColor): ColorScheme {
 private fun darkScheme(accent: AccentColor): ColorScheme {
     if (accent == AccentColor.GREEN) return Dark
     val c = accent.bright
-    val background = lerp(Color(0xFF060606), c, 0.03f)
+    val background = lerp(Color(0xFF0F0C15), c, 0.03f)
     val onContainer = lerp(c, Color.White, 0.45f)
     return Dark.copy(
         primary = c,
@@ -101,8 +101,8 @@ private fun darkScheme(accent: AccentColor): ColorScheme {
         onSecondaryContainer = onContainer,
         background = background,
         surface = background,
-        surfaceVariant = lerp(Color(0xFF161616), c, 0.06f),
-        surfaceContainer = lerp(Color(0xFF111111), c, 0.05f),
+        surfaceVariant = lerp(Color(0xFF201C27), c, 0.06f),
+        surfaceContainer = lerp(Color(0xFF191621), c, 0.05f),
     )
 }
 

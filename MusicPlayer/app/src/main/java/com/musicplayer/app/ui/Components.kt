@@ -14,6 +14,10 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -133,7 +137,7 @@ fun AlbumArt(albumId: Long, modifier: Modifier = Modifier, corner: Dp = 8.dp) {
         if (bitmap != null) {
             Image(bitmap.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         } else {
-            Icon(Icons.Rounded.MusicNote, null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.fillMaxSize(0.45f))
+            Record(Modifier.fillMaxSize(.76f), playing = false, label = Color.hsv(hue, .42f, 1f))
         }
     }
 }
@@ -307,7 +311,15 @@ fun MiniPlayer(vm: MusicViewModel, onOpen: () -> Unit, bottomNavigation: Boolean
                         .padding(start = 8.dp, end = 2.dp, top = 8.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    SongArt(song, Modifier.size(48.dp), corner = 14.dp)
+                    Crossfade(song, label = "Mini capa") { track ->
+                        Box(contentAlignment = Alignment.Center) {
+                            SongArt(track, Modifier.size(48.dp), corner = 14.dp)
+                            if (state.isPlaying) {
+                                Box(Modifier.size(48.dp).background(Color.Black.copy(.36f), RoundedCornerShape(14.dp)))
+                                Pulse(true, Modifier.size(22.dp), Color.White)
+                            }
+                        }
+                    }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(song.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
@@ -425,16 +437,11 @@ fun AddToPlaylistDialog(vm: MusicViewModel, songs: List<Song>) {
 @Composable
 fun PermissionScreen(onRequest: () -> Unit) {
     Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(32.dp),
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).systemBarsPadding().verticalScroll(rememberScrollState()).padding(32.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            Modifier.size(96.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(Icons.Rounded.MusicNote, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
-        }
+        Batu("oi", Modifier.size(170.dp))
         Spacer(Modifier.size(24.dp))
         Text("Acesso às suas músicas", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Spacer(Modifier.size(8.dp))

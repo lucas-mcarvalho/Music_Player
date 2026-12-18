@@ -1,6 +1,12 @@
 package com.musicplayer.app.ui
 
 import android.app.Activity
+import android.content.Context
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -45,6 +51,22 @@ fun MusicApp(vm: MusicViewModel) {
     var confirmDelete by remember { mutableStateOf<List<Song>?>(null) }
     val detail = vm.backStack.lastOrNull()
     val selecting = vm.selection.isNotEmpty()
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("batu", Context.MODE_PRIVATE) }
+    var guide by rememberSaveable { mutableStateOf(!prefs.getBoolean("seen", false)) }
+    var updates by rememberSaveable { mutableStateOf(false) }
+    val section = when {
+        vm.downloadsOpen -> "downloads"
+        vm.onlineOpen -> "online"
+        detail != null -> "detail-${detail.kind}-${detail.key}"
+        destination == 0 -> "home"
+        else -> "library"
+    }
+    val entry = remember(section) { Animatable(0f) }
+    LaunchedEffect(entry) { entry.animateTo(1f, tween(260)) }
+    LaunchedEffect(vm.onlineOpen) {
+        if (!vm.onlineOpen && destination == 1) destination = 2
+    }
 
     // Android 11+: o resultado chega depois que a pessoa confirma no diálogo do sistema
     val deleteLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
@@ -70,12 +92,15 @@ fun MusicApp(vm: MusicViewModel) {
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(Modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f)) {
+            Box(Modifier.weight(1f).graphicsLayer {
+                alpha = entry.value
+                translationY = 12.dp.toPx() * (1f - entry.value)
+            }) {
                 when {
                     vm.downloadsOpen -> DownloadsScreen(vm)
                     vm.onlineOpen -> OnlineScreen(vm)
                     detail == null && destination == 0 -> DiscoverScreen(vm, onLibrary = { destination = 2 })
-                    detail == null -> HomeScreen(vm)
+                    detail == null -> HomeScreen(vm, onTour = { guide = true }, onUpdate = { updates = true })
                     else -> DetailScreen(vm, detail)
                 }
             }
@@ -98,7 +123,7 @@ fun MusicApp(vm: MusicViewModel) {
                             },
                             icon = { Icon(icon, label, Modifier.size(22.dp)) },
                             label = { Text(label, style = MaterialTheme.typography.labelSmall) },
-                            colors = NavigationBarItemDefaults.colors(indicatorColor = androidx.compose.ui.graphics.Color.Transparent),
+                            colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer, selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary),
                         )
                     }
                 }
@@ -122,6 +147,14 @@ fun MusicApp(vm: MusicViewModel) {
             QueueScreen(vm)
         }
     }
+
+    if (guide && !vm.downloadsOpen && !showPlayer && !vm.queueOpen) {
+        BatuGuide {
+            prefs.edit().putBoolean("seen", true).apply()
+            guide = false
+        }
+    }
+    if (updates) UpdatesDialog { updates = false }
 
     vm.songsForPlaylistDialog?.let { AddToPlaylistDialog(vm, it) }
     confirmDelete?.let { songs ->
