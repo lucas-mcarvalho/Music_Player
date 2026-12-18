@@ -14,8 +14,8 @@ android {
         applicationId = "com.musicplayer.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.3"
+        versionCode = 5
+        versionName = "0.5.0"
     }
 
     // Um APK por tipo de processador: Python + ffmpeg do yt-dlp ocupam ~45 MB por arquitetura

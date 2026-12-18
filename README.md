@@ -3,13 +3,13 @@
 Aplicativo para tocar as músicas salvas no celular, sem internet, inspirado nos players de música que já vêm instalados nos celulares Android.
 Feito em **Kotlin** com **Jetpack Compose** (interface) e **Media3/ExoPlayer** (reprodução).
 
-## Música 0.3
+## Música 0.5.0
 
 O Batu apresenta a biblioteca, a fila e a busca online em um guia de cinco etapas. Para rever o guia ou conferir uma atualização, toque no rosto do Batu no alto da Biblioteca.
 
 No player, deslize a capa para a esquerda para avançar e para a direita para voltar. O disco e as barras animadas acompanham o estado de reprodução. Na tela Início, use **Misturar** para tocar a biblioteca em ordem aleatória.
 
-**Migração da 0.2** — A chave de assinatura mudou. Guarde suas listas e favoritos antes de desinstalar a versão antiga. A desinstalação pode apagar os dados locais. Instale a 0.3 manualmente uma vez.
+**Migração da 0.2** — A chave de assinatura mudou. Guarde suas listas e favoritos antes de desinstalar a versão antiga. A desinstalação pode apagar os dados locais. Instale a 0.5.0 manualmente uma vez.
 
 ## Download
 
